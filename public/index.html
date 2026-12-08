@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RxClarity — Clear, Checked Prescription Summaries</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- TOP BAR -->
+    <nav class="top-bar" aria-label="Page controls">
+      <div class="top-brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span class="brand-name">RxClarity</span>
+      </div>
+      <div class="top-controls">
+        <div id="api-status" class="api-status" aria-live="polite">Checking server...</div>
+        <button
+          type="button"
+          id="theme-toggle"
+          class="btn btn-theme"
+          aria-label="Switch to dark theme"
+        >
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+          <span id="theme-text">Dark</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- CENTERED HERO -->
+    <header class="hero">
+      <h1 class="hero-title">RxClarity</h1>
+      <p class="hero-subtitle">
+        Turn messy prescriptions into a clear, checked summary.
+      </p>
+      <div class="hero-actions">
+        <a href="#input-card" class="btn btn-primary">Start Checking</a>
+        <button type="button" id="demo-btn" class="btn btn-secondary">
+          Try an example
+        </button>
+      </div>
+      <p class="subtle-note" role="note">
+        <span aria-hidden="true">ℹ️</span>
+        AI helps organize your notes, not replace a doctor. Confirm any item marked
+        <strong>"Not verified"</strong> with a pharmacist or clinician.
+      </p>
+    </header>
+
+    <main class="main-stack">
+      <!-- GLASS CARD 1: ALL INPUTS -->
+      <section id="input-card" class="glass-card input-card" aria-labelledby="input-heading">
+        <div class="section-head">
+          <h2 id="input-heading">Add your prescription or notes</h2>
+          <p class="section-desc">
+            Upload a photo, paste text, or record a voice note — everything is combined into one summary.
+          </p>
+        </div>
+
+        <form id="analyze-form">
+          <!-- Photo Upload -->
+          <div class="field-group">
+            <label for="photo-input" class="field-label">
+              Prescription photo
+            </label>
+            <div class="soft-box upload-box" id="upload-box">
+              <input
+                type="file"
+                id="photo-input"
+                name="photo"
+                accept="image/*"
+                class="file-input"
+              />
+              <div class="upload-prompt" id="upload-prompt">
+                <span class="upload-icon" aria-hidden="true">📷</span>
+                <span class="upload-title">Choose a prescription photo</span>
+                <span class="hint">JPG, PNG, or WebP</span>
+              </div>
+              <div id="photo-preview-wrap" class="preview-wrap hidden">
+                <img id="photo-preview" alt="Uploaded prescription preview" />
+                <button type="button" id="remove-photo-btn" class="btn-link">
+                  Remove photo
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Text & Voice Note -->
+          <div class="two-col">
+            <div class="field-group">
+              <label for="text-input" class="field-label">
+                Pasted text <span class="optional-tag">(optional)</span>
+              </label>
+              <textarea
+                id="text-input"
+                name="text"
+                rows="4"
+                class="soft-textarea"
+                placeholder="Example: Warfarin 5mg daily, Ibuprofen 400mg for knee pain, Amoxicillin ???mg 3x/day..."
+              ></textarea>
+            </div>
+
+            <div class="field-group">
+              <label for="audio-input" class="field-label">
+                Voice note <span class="optional-tag">(optional)</span>
+              </label>
+              <div class="soft-box audio-box">
+                <div class="record-controls">
+                  <button type="button" id="record-btn" class="btn btn-record">
+                    🎙️ Record Voice Note
+                  </button>
+                  <span id="record-timer" class="record-timer hidden">0:00</span>
+                </div>
+                <div id="audio-preview-wrap" class="audio-preview-wrap hidden">
+                  <audio id="audio-preview" controls></audio>
+                  <button type="button" id="remove-audio-btn" class="btn-link">
+                    Remove audio
+                  </button>
+                </div>
+                <div class="audio-divider">or upload an audio file</div>
+                <input
+                  type="file"
+                  id="audio-input"
+                  name="audio"
+                  accept="audio/*"
+                  class="audio-file-input"
+                />
+                <p class="hint">MP3, WAV, M4A, WebM, or OGG</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- About the patient (optional) -->
+          <div class="field-group">
+            <div class="patient-header">
+              <span class="field-label">
+                About the patient <span class="optional-tag">(optional — personalizes warnings &amp; urgency)</span>
+              </span>
+            </div>
+            <div class="soft-box patient-box">
+              <div class="patient-grid">
+                <div>
+                  <label for="patient-age" class="sub-label">Age (years)</label>
+                  <input
+                    type="number"
+                    id="patient-age"
+                    min="0"
+                    max="120"
+                    class="soft-input"
+                    placeholder="e.g. 68"
+                  />
+                </div>
+
+                <div>
+                  <label for="patient-pregnant" class="sub-label">Pregnancy</label>
+                  <select id="patient-pregnant" class="soft-input">
+                    <option value="">Not specified</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+
+                <div class="patient-span-2">
+                  <label for="patient-allergies" class="sub-label">Allergies</label>
+                  <input
+                    type="text"
+                    id="patient-allergies"
+                    class="soft-input"
+                    placeholder="e.g. Penicillin, Sulfa, Aspirin"
+                  />
+                </div>
+              </div>
+
+              <div class="conditions-wrap">
+                <span class="sub-label">Existing conditions</span>
+                <div class="condition-chips">
+                  <label class="condition-chip">
+                    <input type="checkbox" name="condition" value="Kidney disease" />
+                    <span>Kidney disease</span>
+                  </label>
+                  <label class="condition-chip">
+                    <input type="checkbox" name="condition" value="Diabetes" />
+                    <span>Diabetes</span>
+                  </label>
+                  <label class="condition-chip">
+                    <input type="checkbox" name="condition" value="Heart disease" />
+                    <span>Heart disease</span>
+                  </label>
+                  <label class="condition-chip">
+                    <input type="checkbox" name="condition" value="Asthma" />
+                    <span>Asthma</span>
+                  </label>
+                </div>
+                <input
+                  type="text"
+                  id="patient-conditions-other"
+                  class="soft-input"
+                  placeholder="Other conditions (optional, e.g. Liver disease, Stomach ulcers)"
+                  aria-label="Other existing conditions"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <button type="submit" id="analyze-btn" class="btn btn-navy">
+              Analyze
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- LOADING & ERROR STATES -->
+      <div id="loading-box" class="status-box loading-box hidden" role="status">
+        <div class="spinner" aria-hidden="true"></div>
+        <span>Reading input and checking medicine safety...</span>
+      </div>
+
+      <div id="error-box" class="status-box error-box hidden" role="alert"></div>
+
+      <!-- GLASS CARD 2: RESULTS -->
+      <section id="results-section" class="glass-card results-card hidden" aria-live="polite">
+        <div class="print-only-header">
+          <div>
+            <strong>RxClarity — Patient Medication Summary</strong>
+            <span class="print-subtitle">Decision support summary; verify "Not verified" items clinically.</span>
+          </div>
+          <div id="print-date" class="print-date"></div>
+        </div>
+
+        <div class="results-toolbar">
+          <div class="results-title-group">
+            <h2 class="results-heading">Checked Summary</h2>
+            <span id="demo-tag" class="demo-tag hidden">Example summary</span>
+          </div>
+          <button type="button" id="print-btn" class="btn btn-secondary btn-sm">
+            🖨️ Print summary
+          </button>
+        </div>
+
+        <div id="patient-context-bar" class="patient-context-bar hidden"></div>
+
+        <!-- 1. BIG URGENCY LABEL AT THE TOP (ICON + TEXT, NOT JUST COLOR) -->
+        <div id="urgency-banner" class="urgency-banner" role="region" aria-label="Urgency Level">
+          <div class="urgency-top">
+            <span id="urgency-icon" class="urgency-icon" aria-hidden="true">⚠️</span>
+            <span id="urgency-badge" class="urgency-badge">URGENCY</span>
+            <h3 id="urgency-label" class="urgency-label"></h3>
+          </div>
+          <p id="urgency-reason" class="urgency-reason"></p>
+        </div>
+
+        <!-- 1b. WHAT TO DO NOW (RANKED ACTIONS) -->
+        <div id="actions-card" class="inner-panel actions-card hidden">
+          <h3><span aria-hidden="true">✅</span> What to do now</h3>
+          <ol id="actions-list" class="actions-list"></ol>
+        </div>
+
+        <!-- 2. DANGEROUS MEDICINE WARNINGS -->
+        <div id="interactions-card" class="inner-panel warning-card hidden">
+          <h3><span aria-hidden="true">⚠️</span> Dangerous Medicine Warnings</h3>
+          <div id="interactions-list" class="interactions-list"></div>
+        </div>
+
+        <!-- 3. CLEAN MEDICINES TABLE -->
+        <div class="inner-panel">
+          <h3>Medicines &amp; Doses</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Medicine</th>
+                  <th>Dose</th>
+                  <th>Schedule / How Often</th>
+                  <th>Verification Status</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody id="medicines-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4. UNVERIFIED ITEMS (IF ANY) -->
+        <div id="unverified-card" class="inner-panel unverified-card hidden">
+          <h3><span aria-hidden="true">🔍</span> Items Marked "Not Verified"</h3>
+          <ul id="unverified-list" class="unverified-list"></ul>
+        </div>
+
+        <!-- 5. PLAIN-ENGLISH SUMMARY -->
+        <div class="inner-panel summary-panel">
+          <h3>Plain-English Summary</h3>
+          <p id="summary-text" class="summary-text"></p>
+        </div>
+
+        <!-- 6. ASK A FOLLOW-UP CHAT BOX -->
+        <div id="followup-panel" class="inner-panel followup-panel">
+          <h3>Ask a follow-up</h3>
+          <p class="followup-hint">
+            Answers use only the prescription data shown above. If unsure, it will say
+            <strong>"Not verified, please ask a doctor."</strong>
+          </p>
+
+          <div id="suggested-questions" class="suggested-questions" aria-label="Suggested questions">
+            <button type="button" class="chip-btn" data-question="What should I tell the doctor?">
+              What should I tell the doctor?
+            </button>
+            <button type="button" class="chip-btn" data-question="Why are these medicines risky together?">
+              Why are these medicines risky together?
+            </button>
+            <button type="button" class="chip-btn" data-question="Which details are not verified yet?">
+              Which details are not verified yet?
+            </button>
+          </div>
+
+          <div id="chat-messages" class="chat-messages hidden" aria-live="polite"></div>
+
+          <form id="followup-form" class="followup-form">
+            <input
+              type="text"
+              id="followup-input"
+              class="followup-input"
+              placeholder="Ask a question about this prescription..."
+              autocomplete="off"
+              aria-label="Follow-up question"
+            />
+            <button type="submit" id="followup-send-btn" class="btn btn-navy btn-sm">
+              Ask
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- SIMPLE FOOTER -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <span class="footer-brand">RxClarity</span>
+        <span class="footer-note">Decision support only. Always confirm with a doctor or pharmacist.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
